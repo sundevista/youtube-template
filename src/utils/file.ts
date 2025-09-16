@@ -59,6 +59,23 @@ export function getFilenameExtension(filename: string): string {
 	return lastDotIndex !== -1 ? filename.slice(lastDotIndex + 1) : '';
 }
 
+export async function createFolderRecursive(folderPath: string, app: App): Promise<void> {
+	if (!folderPath || folderPath === '/' || isFolderExists(folderPath, app)) {
+		return;
+	}
+
+	const parts = folderPath.split('/').filter(part => part.length > 0);
+	let currentPath = '';
+
+	for (const part of parts) {
+		currentPath = currentPath ? `${currentPath}/${part}` : part;
+
+		if (!isFolderExists(currentPath, app)) {
+			await app.vault.createFolder(currentPath);
+		}
+	}
+}
+
 export function getAvailablePath(path: string, app: App): string {
 	function buildPath(path: string, extenstion: string, hasSlash: boolean, modifier: number): string {
 		return `${path}${modifier !== 0 ? ` ${modifier}` : ''}${extenstion ? `.${extenstion}` : ''}${hasSlash ? '/' : ''}`;

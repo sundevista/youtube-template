@@ -7,12 +7,28 @@ function replaceAll(str: string, find: string, replace: string): string {
 	return str.replace(new RegExp(find, 'g'), replace);
 }
 
+function sanitizeHashtag(hashtag: string): string {
+	return hashtag
+		// Remove leading/trailing whitespace
+		.trim()
+		// Replace spaces with dashes
+		.replace(/\s+/g, '-')
+		// Remove characters that are not allowed in Obsidian tags
+		.replace(/[^\w-]/g, '')
+		// Remove multiple consecutive dashes
+		.replace(/-+/g, '-')
+		// Remove leading/trailing dashes
+		.replace(/^-+|-+$/g, '')
+		// Convert to lowercase for consistency
+		.toLowerCase();
+}
+
 function processTemplateKey(key: string, videoData: VideoData, settings: YouTubeTemplatePluginSettings): string {
 	switch (key) {
 		case 'chapters':
 			return videoData.chapters.map((chapter) => replaceAll(settings.chapterFormat, '{{chapter}}', chapter)).join('');
 		case 'hashtags':
-			return videoData.hashtags.map((hashtag) => replaceAll(settings.hashtagFormat, '{{hashtag}}', hashtag)).join('');
+			return videoData.hashtags.map((hashtag) => replaceAll(settings.hashtagFormat, '{{hashtag}}', sanitizeHashtag(hashtag))).join('');
 		default:
 			return key in videoData ? videoData[key as keyof VideoData].toString() : '';
 	}
