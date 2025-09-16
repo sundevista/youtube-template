@@ -135,7 +135,7 @@ export class YouTubeTemplatePluginSettingsTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Chapter format')
 			.setDesc('Make the template that will be used to insert chapters. You can use the following variables: {{chapter}}.')
-			.addText((text) =>
+			.addTextArea((text) =>
 				text
 					.setPlaceholder(DEFAULT_CHAPTER_FORMAT)
 					.setValue(this.plugin.settings.chapterFormat)
