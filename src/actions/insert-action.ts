@@ -1,7 +1,7 @@
 import { App, normalizePath, Notice, Plugin } from 'obsidian';
 import { downloadVideoThumbnail, getVideoData } from 'src/apis/youtube';
 import YoutubeTemplatePlugin from 'src/main';
-import { findTFile, getAvailablePath, isFolderExists, sanitizeFilename } from 'src/utils/file';
+import { createFolderRecursive, findTFile, getAvailablePath, isFolderExists, sanitizeFilename } from 'src/utils/file';
 import { checkPathTemplate } from 'src/utils/parser';
 import { getTemplate, processPathTemplate, processTemplate } from 'src/utils/templater';
 
@@ -16,7 +16,7 @@ export async function insertTemplate(videoUrl: string, app: App, plugin: Youtube
 
 	if (!app.vault.getAbstractFileByPath(plugin.settings.folder)) {
 		if (plugin.settings.createPaths && !isFolderExists(plugin.settings.folder, app)) {
-			await app.vault.createFolder(plugin.settings.folder);
+			await createFolderRecursive(plugin.settings.folder, app);
 		} else {
 			throw new Error(`Folder '${plugin.settings.folder}' does not exist`);
 		}
@@ -39,7 +39,7 @@ export async function insertTemplate(videoUrl: string, app: App, plugin: Youtube
 	} else {
 		const folderPath = filepath.substring(0, filepath.lastIndexOf('/'));
 		if (plugin.settings.usePathTemplate && !isFolderExists(folderPath, app)) {
-			await app.vault.createFolder(folderPath);
+			await createFolderRecursive(folderPath, app);
 		}
 
 		let thumbnailFileLink = '';
