@@ -46,14 +46,20 @@ export async function insertTemplate(videoUrl: string, app: App, plugin: Youtube
 		const template = await getTemplate(plugin.settings, app);
 
 		if (template.contains('{{thumbnail}}')) {
-			thumbnailFileLink =
-				(await downloadVideoThumbnail(
-					app,
-					plugin.settings.createPaths,
-					data.thumbnailUrl,
-					sanitizeFilename(data.title),
-					filepath.substring(0, filepath.lastIndexOf('/')),
-				)) ?? '';
+			try {
+				thumbnailFileLink =
+					(await downloadVideoThumbnail(
+						app,
+						plugin.settings.createPaths,
+						data.thumbnailUrl,
+						sanitizeFilename(data.title),
+						filepath.substring(0, filepath.lastIndexOf('/')),
+					)) ?? '';
+			} catch (error) {
+				// The note is the valuable part — never let an unreachable image block it.
+				if (plugin.settings.debugMode) console.error('Failed to download the thumbnail', error);
+				new Notice(`Could not download the thumbnail: ${error?.message ?? error}`);
+			}
 		}
 
 		data.thumbnail = thumbnailFileLink;

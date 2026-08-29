@@ -1,4 +1,4 @@
-import { normalizePath, Plugin } from 'obsidian';
+import { Notice, Plugin } from 'obsidian';
 import { InsertTemplateModal } from './modals/insert-template';
 import { DEFAULT_SETTINGS, YouTubeTemplatePluginSettings, YouTubeTemplatePluginSettingsTab } from './settings';
 import { insertTemplate } from './actions/insert-action';
@@ -21,7 +21,12 @@ export default class YoutubeTemplatePlugin extends Plugin {
 			id: 'youtube-insert-template-from-clipboard',
 			name: 'Insert template with URL from your clipboard',
 			callback: async () => {
-				await insertTemplate(await navigator.clipboard.readText(), this.app, this);
+				try {
+					await insertTemplate(await navigator.clipboard.readText(), this.app, this);
+				} catch (error) {
+					if (this.settings.debugMode) console.error(error, error?.message);
+					new Notice(`Unexpected error: ${error?.message ?? error}`);
+				}
 			},
 		});
 	}
