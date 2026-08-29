@@ -69,6 +69,12 @@ export async function getVideoData(videoUrl: string, settings: YouTubeTemplatePl
 }
 
 function getBestThumbnailUrl(availableThumbnails: Thumbnail[]): string {
+	// YouTube reports an `fhd` (1920x1080) thumbnail for some newer uploads, but
+	// the image itself is not served — `.../fhddefault.jpg` returns 404. Picking it
+	// would make the download fail, so drop it unless it is all we have.
+	const servableThumbnails = availableThumbnails.filter((thumbnail) => !thumbnail.url.includes('fhddefault'));
+	if (servableThumbnails.length > 0) availableThumbnails = servableThumbnails;
+
 	let bestThumbnailIdx = 0;
 
 	for (let i = 1; i < availableThumbnails.length; i++) {
